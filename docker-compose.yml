@@ -1,0 +1,31 @@
+version: '3.9'
+
+services:
+  time-series:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: time-series
+    ports:
+      - "5004:5004"
+    environment:
+      - FLASK_ENV=production
+      - DEBUG=false
+      - PORT=5004
+      - DATABASE_URL=sqlite:///timeseries.db
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5004/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - timeseries-network
+
+networks:
+  timeseries-network:
+    driver: bridge
